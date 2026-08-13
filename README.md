@@ -76,11 +76,7 @@ The core design principle is:
 ml-api-helm-assignment/
 ├── Jenkinsfile
 ├── README.md
-├── JENKINS_SETUP.md
-├── Makefile
 ├── .helmignore
-├── CONTRIBUTING.md
-├── SECURITY.md
 ├── charts/
 │   └── ml-api/
 │       ├── Chart.yaml
@@ -419,12 +415,6 @@ Set:
 ```text
 SCM: Git
 Script Path: Jenkinsfile
-```
-
-The full setup guide is included in:
-
-```text
-JENKINS_SETUP.md
 ```
 
 ---
