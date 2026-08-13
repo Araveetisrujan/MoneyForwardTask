@@ -1,0 +1,47 @@
+replicaCount: 3
+
+image:
+  repository: ghcr.io/example/ml-api
+  tag: "1.0.0"
+
+env:
+  - name: APP_ENV
+    value: "production"
+  - name: MODEL_NAME
+    value: "hello-world-model"
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 65
+
+secret:
+  enabled: true
+  name: ""
+  stringData:
+    # Demonstration only. Do NOT commit real values.
+    API_KEY: "replace-at-deploy-time"
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: ml-api

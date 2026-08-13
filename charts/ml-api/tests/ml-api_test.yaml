@@ -1,0 +1,62 @@
+suite: ML API Helm Chart
+templates:
+  - templates/deployment.yaml
+  - templates/service.yaml
+  - templates/hpa.yaml
+  - templates/secret.yaml
+
+tests:
+  - it: should create deployment with configured image
+    template: templates/deployment.yaml
+    set:
+      image.repository: example.com/ml/api
+      image.tag: "2.0.0"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: example.com/ml/api:2.0.0
+      - equal:
+          path: spec.replicas
+          value: 1
+
+  - it: should expose HTTP port
+    template: templates/service.yaml
+    asserts:
+      - equal:
+          path: spec.ports[0].port
+          value: 80
+      - equal:
+          path: spec.ports[0].targetPort
+          value: http
+
+  - it: should enable HPA when configured
+    template: templates/hpa.yaml
+    set:
+      autoscaling.enabled: true
+      autoscaling.minReplicas: 2
+      autoscaling.maxReplicas: 6
+    asserts:
+      - equal:
+          path: spec.minReplicas
+          value: 2
+      - equal:
+          path: spec.maxReplicas
+          value: 6
+
+  - it: should not create secret by default
+    template: templates/secret.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should create secret when enabled
+    template: templates/secret.yaml
+    set:
+      secret.enabled: true
+      secret.stringData.API_KEY: test-only
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: stringData.API_KEY
+          value: test-only
